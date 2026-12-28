@@ -15,6 +15,8 @@ jobs:
       contents: write # the update branch
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: develop # changes go to develop first (CONTRIBUTING.md)
 
       - name: Install uv
         uses: astral-sh/setup-uv@803947b9bd8e9f986429fa0c5a41c367cd732b41 # v7.2.1
@@ -51,6 +53,6 @@ jobs:
           git add src/dppvalidator/vocabularies/data/
           git commit -m "chore: update vocabulary data"
           git push --force origin "$BRANCH"
-          URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$BRANCH?expand=1"
+          URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/develop...$BRANCH?expand=1"
           echo "::notice title=Vocabulary data changed::Open the pull request: $URL"
           echo "Vocabulary data changed. [Open the pull request]($URL)." >> "$GITHUB_STEP_SUMMARY"
