@@ -20,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The monthly vocabulary update now pushes its changes to a branch
   based on `develop` and leaves opening the pull request to a person,
   so CI runs on it.
+- The security setup guide describes the current rules for `main` and
+  `develop`: every change goes through a pull request, the `lint` and
+  `test` jobs have to pass, and only maintainers can merge.
 
 ## [0.5.1] - 2026-05-10
 

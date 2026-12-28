@@ -4,50 +4,28 @@ This guide documents the branch protection rules and security settings required 
 
 ## 1. Branch Protection Rules
 
-### Main Branch (`main`)
+### Main and Develop Branches (`main`, `develop`)
 
-Navigate to: **Settings → Branches → Add branch protection rule**
+Every change reaches these branches through a pull request, and a maintainer merges it. The rules are repository
+and organization rulesets (**Settings → Rules → Rulesets**), plus one branch protection rule for the merge list
+(**Settings → Branches**).
 
-| Setting                                                  | Value                          |
-| -------------------------------------------------------- | ------------------------------ |
-| Branch name pattern                                      | `main`                         |
-| **Require a pull request before merging**                | ✅ Enabled                     |
-| → Require approvals                                      | ✅ 1 approval minimum          |
-| → Dismiss stale PR approvals when new commits are pushed | ✅ Enabled                     |
-| → Require review from Code Owners                        | ✅ **Enabled**                 |
-| → Restrict who can dismiss PR reviews                    | ✅ Code Owners only            |
-| **Require status checks to pass before merging**         | ✅ Enabled                     |
-| → Require branches to be up to date                      | ✅ Enabled                     |
-| → Status checks:                                         | `test`, `lint`                 |
-| **Require conversation resolution before merging**       | ✅ Enabled                     |
-| **Require signed commits**                               | ✅ Recommended                 |
-| **Require linear history**                               | ✅ Enabled (clean git history) |
-| **Do not allow bypassing the above settings**            | ✅ **Enabled**                 |
-| **Restrict who can push to matching branches**           | ✅ Enabled                     |
-| → Restrict pushes that create matching branches          | ✅ Enabled                     |
-| → Allow specified actors:                                | Code Owners only               |
-| **Allow force pushes**                                   | ❌ Disabled                    |
-| **Allow deletions**                                      | ❌ Disabled                    |
+| Setting                                          | Value                                                          |
+| ------------------------------------------------ | -------------------------------------------------------------- |
+| Branches                                         | `main` and `develop`                                           |
+| **Require a pull request before merging**        | ✅ Enabled, also for maintainers                               |
+| → Require approvals                              | ❌ Not required, because only maintainers can merge            |
+| → Require review from Code Owners                | ❌ Disabled; code owners are still asked for a review          |
+| **Require status checks to pass before merging** | ✅ Enabled                                                     |
+| → Status checks                                  | `lint` and every `test (<system>, <Python version>)` job       |
+| → Require branches to be up to date              | ❌ Disabled                                                    |
+| **Restrict who can push to matching branches**   | ✅ Enabled: maintainers only, which also decides who can merge |
+| **Bypass**                                       | Organization owners, on a pull request only                    |
+| **Allow force pushes**                           | ❌ Disabled                                                    |
+| **Allow deletions**                              | ❌ Disabled                                                    |
 
-### Develop Branch (`develop`)
-
-Navigate to: **Settings → Branches → Add branch protection rule**
-
-| Setting                                                  | Value                 |
-| -------------------------------------------------------- | --------------------- |
-| Branch name pattern                                      | `develop`             |
-| **Require a pull request before merging**                | ✅ Enabled            |
-| → Require approvals                                      | ✅ 1 approval minimum |
-| → Dismiss stale PR approvals when new commits are pushed | ✅ Enabled            |
-| → Require review from Code Owners                        | ✅ **Enabled**        |
-| **Require status checks to pass before merging**         | ✅ Enabled            |
-| → Status checks:                                         | `test`, `lint`        |
-| **Require conversation resolution before merging**       | ✅ Enabled            |
-| **Do not allow bypassing the above settings**            | ✅ **Enabled**        |
-| **Restrict who can push to matching branches**           | ✅ Enabled            |
-| → Allow specified actors:                                | Code Owners only      |
-| **Allow force pushes**                                   | ❌ Disabled           |
-| **Allow deletions**                                      | ❌ Disabled           |
+When a Python version or an operating system is added to or removed from the test matrix, update the list of
+required checks too. A check that no longer runs would block every merge.
 
 ### Release Branches (`release/*`)
 
@@ -148,7 +126,7 @@ ______________________________________________________________________
 
 ## 7. CODEOWNERS File
 
-The `.github/CODEOWNERS` file defines who must review PRs:
+The `.github/CODEOWNERS` file defines who is asked to review PRs:
 
 ```text
 # Default owners for everything
@@ -160,11 +138,7 @@ The `.github/CODEOWNERS` file defines who must review PRs:
 /pyproject.toml             @matbmeijer
 ```
 
-**Important**: CODEOWNERS only works when:
-
-1. The file is in `.github/CODEOWNERS`, `CODEOWNERS`, or `docs/CODEOWNERS`
-1. Branch protection has "Require review from Code Owners" enabled
-1. The repository is public OR on a paid GitHub plan
+The file only works in `.github/CODEOWNERS`, `CODEOWNERS`, or `docs/CODEOWNERS`.
 
 ______________________________________________________________________
 
@@ -172,8 +146,7 @@ ______________________________________________________________________
 
 ```
 □ Push CODEOWNERS file to repository
-□ Configure main branch protection
-□ Configure develop branch protection
+□ Configure the rules for main and develop
 □ Configure release/* branch protection
 □ Add tag protection for v* tags
 □ Create and configure 'testpypi' environment
@@ -205,7 +178,7 @@ ______________________________________________________________________
 
 | Layer                 | Protection                                     |
 | --------------------- | ---------------------------------------------- |
-| **Code Changes**      | PRs required, Code Owner approval mandatory    |
+| **Code Changes**      | PRs and checks required, maintainers merge     |
 | **Branch Tampering**  | No direct push, no force push, no deletion     |
 | **Release Tags**      | Only Code Owners can create `v*` tags          |
 | **TestPyPI**          | Environment protection with reviewer           |
