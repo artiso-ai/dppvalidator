@@ -12,10 +12,11 @@ jobs:
   update:
     runs-on: ubuntu-latest
     permissions:
-      contents: write
-      pull-requests: write
+      contents: write # the update branch
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: develop # changes go to develop first (CONTRIBUTING.md)
 
       - name: Install uv
         uses: astral-sh/setup-uv@803947b9bd8e9f986429fa0c5a41c367cd732b41 # v7.2.1
@@ -40,21 +41,18 @@ jobs:
             echo "changed=true" >> $GITHUB_OUTPUT
           fi
 
-      - name: Create Pull Request
+      # A person opens the pull request: one opened with the built-in token starts no checks.
+      - name: Push the update to a branch
         if: steps.changes.outputs.changed == 'true'
-        uses: peter-evans/create-pull-request@c0f553fe549906ede9cf27b5156039d195d2ece0 # v8
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          commit-message: "chore: update vocabulary data"
-          title: "chore: update vocabulary data"
-          body: |
-            Automated update of vocabulary data files:
-            - `countries.json` - ISO 3166-1 country codes
-            - `units.json` - UNECE Rec20 unit codes
-
-            This PR was created automatically by the vocabulary update workflow.
-          branch: chore/update-vocabularies
-          delete-branch: true
-          labels: |
-            automated
-            dependencies
+        env:
+          BRANCH: chore/update-vocabularies
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git add src/dppvalidator/vocabularies/data/
+          git commit -m "chore: update vocabulary data"
+          git push --force origin "$BRANCH"
+          URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/develop...$BRANCH?expand=1"
+          echo "::notice title=Vocabulary data changed::Open the pull request: $URL"
+          echo "Vocabulary data changed. [Open the pull request]($URL)." >> "$GITHUB_STEP_SUMMARY"

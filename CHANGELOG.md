@@ -15,6 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `pip-audit` check in CI passes again. The version ranges in
   `pyproject.toml` are unchanged.
 
+### Maintenance
+
+- The monthly vocabulary update now pushes its changes to a branch
+  based on `develop` and leaves opening the pull request to a person,
+  so CI runs on it.
+
 ## [0.5.1] - 2026-05-10
 
 Documentation-only patch. No runtime behaviour changed; no API,
